@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
+import { sortByPlainName } from "../lib/merch-products";
 import { sortSizes } from "../lib/merch-sizes";
 import { supabase } from "../lib/supabase";
 
@@ -53,6 +54,7 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
   const products = useMemo(() => catalog.data ?? [], [catalog.data]);
   const sections = useMemo(() => CATEGORIES
     .map((category) => ({ ...category, items: products.filter((product) => (CATEGORIES.some((entry) => entry.id === product.category) ? product.category : "altro") === category.id) }))
+    .map((section) => section.id === "altro" ? { ...section, items: sortByPlainName(section.items) } : section)
     .filter((section) => section.items.length > 0), [products]);
   const selected = useMemo(() => products.flatMap((product) => {
     return (selections[product.id] ?? []).flatMap((selection) => {
