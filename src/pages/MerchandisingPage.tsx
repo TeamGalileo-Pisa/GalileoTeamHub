@@ -5,6 +5,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Modal } from "../components/Modal";
 import { VariantStockEditor } from "../components/VariantStockEditor";
 import { useAuth } from "../hooks/useAuth";
+import { sortSizes } from "../lib/merch-sizes";
 import { supabase } from "../lib/supabase";
 import { downloadMerchOrdersExport } from "../lib/merch-orders-export";
 
@@ -349,7 +350,7 @@ function MerchandisingWorkspace() {
             <label className="form-field">Seleziona la taglia
               <select className="input" aria-label={`${product.name}, taglia`} value={selectedVariants[product.id] ?? ""} onChange={(event) => setSelectedVariants((old) => ({ ...old, [product.id]: event.target.value }))}>
                 <option value="">Scegli una taglia</option>
-                {product.variants.filter((variant) => variant.active).map((variant) => <option key={variant.id} value={variant.id} disabled={variant.stock === 0}>{variant.label === "Unica" ? "Taglia unica" : `Taglia ${variant.label}`}{variant.stock !== null ? ` · ${variant.stock} disponibili` : ""}</option>)}
+                {sortSizes(product.variants.filter((variant) => variant.active)).map((variant) => <option key={variant.id} value={variant.id} disabled={variant.stock === 0}>{variant.label === "Unica" ? "Taglia unica" : `Taglia ${variant.label}`}{variant.stock !== null ? ` · ${variant.stock} disponibili` : ""}</option>)}
               </select>
             </label>
             {(() => {

@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
+import { sortSizes } from "../lib/merch-sizes";
 import { supabase } from "../lib/supabase";
 
 type Variant = { id: string; label: string; stock: number | null };
@@ -117,7 +118,7 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
                           }))}
                         >
                           <option value="">Seleziona taglia</option>
-                          {product.variants.map((variant) => <option key={variant.id} value={variant.id} disabled={variant.stock === 0 || (chosenElsewhere.has(variant.id) && variant.id !== selection.variantId)}>
+                          {sortSizes(product.variants).map((variant) => <option key={variant.id} value={variant.id} disabled={variant.stock === 0 || (chosenElsewhere.has(variant.id) && variant.id !== selection.variantId)}>
                             {variant.label === "Unica" ? "Taglia unica" : variant.label}{variant.stock === 0 ? " · Esaurita" : ""}
                           </option>)}
                         </select>
