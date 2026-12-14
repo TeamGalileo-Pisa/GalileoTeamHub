@@ -8,8 +8,8 @@ type Variant = { id: string; label: string; stock: number | null };
 type Category = "felpa" | "polo" | "tshirt" | "altro";
 type Product = { id: string; name: string; description: string; image_url: string | null; price_cents: number; category?: Category; variants: Variant[] };
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "felpa", label: "Felpe" },
   { id: "polo", label: "Polo (obbligatoria)" },
+  { id: "felpa", label: "Felpe" },
   { id: "tshirt", label: "T-shirt" },
   { id: "altro", label: "Altro" },
 ];

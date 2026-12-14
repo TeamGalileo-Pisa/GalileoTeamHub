@@ -22,7 +22,7 @@ const visibilityLabels: Record<ProductVisibility, string> = {
   team_leader_and_area_leads: "Team Leader e capi area",
   everyone: "Tutti",
 };
-const categoryLabels: Record<ProductCategory, string> = { felpa: "Felpa", polo: "Polo (obbligatoria)", tshirt: "T-shirt", altro: "Altro" };
+const categoryLabels: Record<ProductCategory, string> = { polo: "Polo (obbligatoria)", felpa: "Felpa", tshirt: "T-shirt", altro: "Altro" };
 const parseStock = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
   const [labelRaw, stockRaw] = line.split(":");
   const label = labelRaw.trim();
@@ -335,11 +335,13 @@ function MerchandisingWorkspace() {
       </form>
     </section>}
 
-    {productsQuery.isLoading ? <p>Caricamento catalogo…</p> : productsQuery.error ? <p role="alert">Catalogo non disponibile.</p> : <div className="merch-grid">
-      {products.filter((p) => canManage || p.active).map((product) => <article className="panel merch-card" key={product.id}>
+    {productsQuery.isLoading ? <p>Caricamento catalogo…</p> : productsQuery.error ? <p role="alert">Catalogo non disponibile.</p> : <>
+      {(Object.keys(categoryLabels) as ProductCategory[]).map((categoryId) => ({ categoryId, items: products.filter((p) => (canManage || p.active) && (categoryId in categoryLabels && p.category in categoryLabels ? p.category : "altro") === categoryId) })).filter((section) => section.items.length > 0).map((section) => <section key={section.categoryId} className="merch-category" aria-labelledby={`merch-category-${section.categoryId}`}>
+      <h2 id={`merch-category-${section.categoryId}`} className="merch-category__title">{categoryLabels[section.categoryId]}</h2>
+      <div className="merch-grid">
+      {section.items.map((product) => <article className="panel merch-card" key={product.id}>
         {product.image_url && <img className="merch-card__image" src={product.image_url} alt={product.name} loading="lazy" />}
         <div className="panel__body"><div className="merch-card__heading"><h2>{product.name}</h2><strong>{euro(product.price_cents)}</strong></div>
-          <p className="muted">Categoria: {categoryLabels[product.category] ?? categoryLabels.altro}</p>
           <p>{product.description || ""}</p>
           {!product.active && <p className="muted">Non visibile ai membri</p>}
           {canManage && <p className="muted">Visibilità catalogo: {visibilityLabels[product.visibility]}</p>}
@@ -358,8 +360,10 @@ function MerchandisingWorkspace() {
           {canManage && <div className="merch-admin-actions"><button className="button button--secondary" type="button" onClick={() => setEditing(product)}>Modifica</button><button className="button button--secondary" type="button" onClick={() => void toggleProduct(product)}>{product.active ? "Nascondi" : "Riattiva"}</button><button className="button button--secondary" type="button" onClick={() => void deleteProduct(product)}>Elimina</button></div>}
         </div>
       </article>)}
+      </div>
+      </section>)}
       {products.filter((p) => canManage || p.active).length === 0 && <p>Nessun prodotto disponibile.</p>}
-    </div>}
+    </>}
 
     <section className="panel panel__body merch-checkout"><h2>Il tuo ordine</h2>{cart.length ? cart.map((item) => {
       const variant = products.flatMap((p) => p.variants).find((v) => v.id === item.variantId)!;
