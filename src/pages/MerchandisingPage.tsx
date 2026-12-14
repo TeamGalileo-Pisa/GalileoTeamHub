@@ -5,6 +5,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Modal } from "../components/Modal";
 import { VariantStockEditor } from "../components/VariantStockEditor";
 import { useAuth } from "../hooks/useAuth";
+import { sortByPlainName } from "../lib/merch-products";
 import { sortSizes } from "../lib/merch-sizes";
 import { supabase } from "../lib/supabase";
 import { downloadMerchOrdersExport } from "../lib/merch-orders-export";
@@ -337,7 +338,7 @@ function MerchandisingWorkspace() {
     </section>}
 
     {productsQuery.isLoading ? <p>Caricamento catalogo…</p> : productsQuery.error ? <p role="alert">Catalogo non disponibile.</p> : <>
-      {(Object.keys(categoryLabels) as ProductCategory[]).map((categoryId) => ({ categoryId, items: products.filter((p) => (canManage || p.active) && (categoryId in categoryLabels && p.category in categoryLabels ? p.category : "altro") === categoryId) })).filter((section) => section.items.length > 0).map((section) => <section key={section.categoryId} className="merch-category" aria-labelledby={`merch-category-${section.categoryId}`}>
+      {(Object.keys(categoryLabels) as ProductCategory[]).map((categoryId) => ({ categoryId, items: products.filter((p) => (canManage || p.active) && (categoryId in categoryLabels && p.category in categoryLabels ? p.category : "altro") === categoryId) })).map((section) => section.categoryId === "altro" ? { ...section, items: sortByPlainName(section.items) } : section).filter((section) => section.items.length > 0).map((section) => <section key={section.categoryId} className="merch-category" aria-labelledby={`merch-category-${section.categoryId}`}>
       <h2 id={`merch-category-${section.categoryId}`} className="merch-category__title">{categoryLabels[section.categoryId]}</h2>
       <div className="merch-grid">
       {section.items.map((product) => <article className="panel merch-card" key={product.id}>
