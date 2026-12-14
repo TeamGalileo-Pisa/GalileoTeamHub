@@ -10,7 +10,8 @@ import { downloadMerchOrdersExport } from "../lib/merch-orders-export";
 
 type Variant = { id: string; product_id: string; label: string; stock: number | null; active: boolean };
 type ProductVisibility = "team_leader" | "team_leader_and_area_leads" | "everyone";
-type Product = { id: string; name: string; description: string; image_url: string | null; price_cents: number; active: boolean; visibility: ProductVisibility; variants: Variant[] };
+type ProductCategory = "felpa" | "polo" | "tshirt" | "altro";
+type Product = { id: string; name: string; description: string; image_url: string | null; price_cents: number; active: boolean; visibility: ProductVisibility; category: ProductCategory; variants: Variant[] };
 type CartItem = { variantId: string; quantity: number };
 type OrderItem = { id: string; product_id: string | null; variant_id: string | null; product_name: string; variant_label: string; unit_price_cents: number; quantity: number; line_total_cents: number };
 type MerchOrder = { id: string; request_number: string; status: string; payment_method: string; total_cents: number; created_at: string; paid_at: string | null; buyer_user_id: string | null; buyer_first_name: string | null; buyer_last_name: string | null; buyer_email: string | null; items: OrderItem[] };
@@ -21,6 +22,7 @@ const visibilityLabels: Record<ProductVisibility, string> = {
   team_leader_and_area_leads: "Team Leader e capi area",
   everyone: "Tutti",
 };
+const categoryLabels: Record<ProductCategory, string> = { felpa: "Felpa", polo: "Polo (obbligatoria)", tshirt: "T-shirt", altro: "Altro" };
 const parseStock = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
   const [labelRaw, stockRaw] = line.split(":");
   const label = labelRaw.trim();
@@ -85,7 +87,7 @@ function MerchandisingWorkspace() {
   const productsQuery = useQuery({
     queryKey: ["merch-products", access?.userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("merch_products").select("id,name,description,image_url,price_cents,active,visibility,variants:merch_variants(id,product_id,label,stock,active)").order("sort_order").order("created_at");
+      const { data, error } = await supabase.from("merch_products").select("id,name,description,image_url,price_cents,active,visibility,category,variants:merch_variants(id,product_id,label,stock,active)").order("sort_order").order("created_at");
       if (error) throw error;
       return (data ?? []) as Product[];
     },
@@ -114,7 +116,9 @@ function MerchandisingWorkspace() {
       const price = Number(String(form.get("price") ?? "").replace(",", "."));
       const visibility = String(form.get("visibility") ?? "everyone") as ProductVisibility;
       if (!name || !Number.isFinite(price) || price <= 0) throw new Error("Inserisci nome e prezzo validi.");
+      const category = String(form.get("category") ?? "altro") as ProductCategory;
       if (!(visibility in visibilityLabels)) throw new Error("Scegli chi può vedere il prodotto.");
+      if (!(category in categoryLabels)) throw new Error("Scegli la categoria del prodotto.");
       const variants = parseStock(String(form.get("variants") ?? "S:\nM:\nL:\nXL:\n2XL:\n3XL:"));
       if (!variants.length) throw new Error("Aggiungi almeno una taglia o variante.");
       const duplicate = variants.find((variant, index) => variants.findIndex((other) => other.label.toLocaleLowerCase() === variant.label.toLocaleLowerCase()) !== index);
@@ -130,10 +134,10 @@ function MerchandisingWorkspace() {
       }
       let productId = editing?.id;
       if (productId) {
-        const { error: updateError } = await supabase.from("merch_products").update({ name, description, image_url: imageUrl, price_cents: Math.round(price * 100), visibility }).eq("id", productId);
+        const { error: updateError } = await supabase.from("merch_products").update({ name, description, image_url: imageUrl, price_cents: Math.round(price * 100), visibility, category }).eq("id", productId);
         if (updateError) throw updateError;
       } else {
-        const { data, error: insertError } = await supabase.from("merch_products").insert({ name, description, image_url: imageUrl, price_cents: Math.round(price * 100), visibility, created_by: access!.userId }).select("id").single();
+        const { data, error: insertError } = await supabase.from("merch_products").insert({ name, description, image_url: imageUrl, price_cents: Math.round(price * 100), visibility, category, created_by: access!.userId }).select("id").single();
         if (insertError) throw insertError;
         productId = data.id;
       }
@@ -322,6 +326,7 @@ function MerchandisingWorkspace() {
       <form className="form-grid" onSubmit={(event) => { event.preventDefault(); void saveProduct(new FormData(event.currentTarget)); }} key={editing?.id ?? "new-product"}>
         <label className="form-field">Nome<input className="input" name="name" required maxLength={120} defaultValue={editing?.name ?? ""} /></label>
         <label className="form-field">Prezzo (€)<input className="input" name="price" type="number" min="0.01" step="0.01" required defaultValue={editing ? (editing.price_cents / 100).toFixed(2) : ""} /></label>
+        <label className="form-field">Categoria<select className="input" name="category" defaultValue={editing?.category ?? "altro"}>{(Object.keys(categoryLabels) as ProductCategory[]).map((key) => <option key={key} value={key}>{categoryLabels[key]}</option>)}</select></label>
         <label className="form-field">Visibile a<select className="input" name="visibility" defaultValue={editing?.visibility ?? "everyone"}><option value="team_leader">Solo Team Leader</option><option value="team_leader_and_area_leads">Team Leader e capi area</option><option value="everyone">Tutti</option></select></label>
         <label className="form-field--full">Descrizione<textarea className="input" name="description" rows={3} maxLength={3000} defaultValue={editing?.description ?? ""} /></label>
         <VariantStockEditor name="variants" initial={editing ? editing.variants.filter((v) => v.active).map((v) => ({ label: v.label, stock: v.stock })) : undefined} />
@@ -334,6 +339,7 @@ function MerchandisingWorkspace() {
       {products.filter((p) => canManage || p.active).map((product) => <article className="panel merch-card" key={product.id}>
         {product.image_url && <img className="merch-card__image" src={product.image_url} alt={product.name} loading="lazy" />}
         <div className="panel__body"><div className="merch-card__heading"><h2>{product.name}</h2><strong>{euro(product.price_cents)}</strong></div>
+          <p className="muted">Categoria: {categoryLabels[product.category] ?? categoryLabels.altro}</p>
           <p>{product.description || ""}</p>
           {!product.active && <p className="muted">Non visibile ai membri</p>}
           {canManage && <p className="muted">Visibilità catalogo: {visibilityLabels[product.visibility]}</p>}
