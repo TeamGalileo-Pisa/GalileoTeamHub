@@ -11,7 +11,7 @@ const CATEGORIES: { id: Category; label: string }[] = [
   { id: "polo", label: "Polo (obbligatoria)" },
   { id: "felpa", label: "Felpe" },
   { id: "tshirt", label: "T-shirt" },
-  { id: "altro", label: "Altro" },
+  { id: "altro", label: "Accessori" },
 ];
 type Line = { variantId: string; quantity: number };
 type ProductSelection = { key: string; variantId: string; quantity: string };
