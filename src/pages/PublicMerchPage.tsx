@@ -5,7 +5,14 @@ import { PageHeader } from "../components/PageHeader";
 import { supabase } from "../lib/supabase";
 
 type Variant = { id: string; label: string; stock: number | null };
-type Product = { id: string; name: string; description: string; image_url: string | null; price_cents: number; variants: Variant[] };
+type Category = "felpa" | "polo" | "tshirt" | "altro";
+type Product = { id: string; name: string; description: string; image_url: string | null; price_cents: number; category?: Category; variants: Variant[] };
+const CATEGORIES: { id: Category; label: string }[] = [
+  { id: "polo", label: "Polo (obbligatoria)" },
+  { id: "felpa", label: "Felpe" },
+  { id: "tshirt", label: "T-shirt" },
+  { id: "altro", label: "Altro" },
+];
 type Line = { variantId: string; quantity: number };
 type ProductSelection = { key: string; variantId: string; quantity: string };
 const euro = (cents: number) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(cents / 100);
@@ -43,6 +50,9 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const products = useMemo(() => catalog.data ?? [], [catalog.data]);
+  const sections = useMemo(() => CATEGORIES
+    .map((category) => ({ ...category, items: products.filter((product) => (CATEGORIES.some((entry) => entry.id === product.category) ? product.category : "altro") === category.id) }))
+    .filter((section) => section.items.length > 0), [products]);
   const selected = useMemo(() => products.flatMap((product) => {
     return (selections[product.id] ?? []).flatMap((selection) => {
       const variant = product.variants.find((item) => item.id === selection.variantId);
@@ -80,8 +90,10 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
     {notice && <p className="form-success" role="status">{notice}</p>}
     {busy && <p role="status">Invio della richiesta in corso…</p>}
     {catalog.isLoading ? <p>Caricamento catalogo…</p> : catalog.error ? <p role="alert">Catalogo non disponibile. Riprova più tardi.</p> : <form onSubmit={(event) => void checkout(event)}>
+      {sections.map((section) => <section key={section.id} className="merch-category" aria-labelledby={`merch-category-${section.id}`}>
+      <h2 id={`merch-category-${section.id}`} className="merch-category__title">{section.label}</h2>
       <div className="merch-grid">
-        {products.map((product) => <article className="panel merch-card" key={product.id}>
+        {section.items.map((product) => <article className="panel merch-card" key={product.id}>
           {product.image_url && <img className="merch-card__image" src={product.image_url} alt={product.name} loading="lazy" />}
           <div className="panel__body"><div className="merch-card__heading"><h2>{product.name}</h2><strong>{euro(product.price_cents)}</strong></div>
             {product.description && <p>{product.description}</p>}
@@ -151,8 +163,9 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
             </fieldset>
           </div>
         </article>)}
-        {!products.length && <p>Nessun prodotto disponibile.</p>}
       </div>
+      </section>)}
+      {!products.length && <p>Nessun prodotto disponibile.</p>}
       <section className="panel panel__body merch-checkout">
         <h2>I tuoi dati e il totale</h2>
         <div className="form-grid">
