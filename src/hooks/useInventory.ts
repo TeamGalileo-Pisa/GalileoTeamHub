@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "../lib/supabase";
+import { supabase, withInventoryCode } from "../lib/supabase";
 import { ledgerRows, toCsv, type InventoryEvent, type InventoryItem, type InventoryLocation, type InventorySettings, type PurchaseRequest, type Warehouse } from "../lib/inventory";
 import { useAuth } from "./useAuth";
 
@@ -34,6 +34,7 @@ export function useInventory() {
   const [operatorName, setOperatorState] = useState(readOperator);
   const [backupState, setBackupState] = useState<BackupState>("idle");
   const [backupError, setBackupError] = useState("");
+  const [codeRequest, setCodeRequest] = useState<{ resolve: (code: string) => void; reject: (error: Error) => void } | null>(null);
 
   const setOperatorName = (value: string) => {
     setOperatorState(value);
@@ -100,18 +101,24 @@ export function useInventory() {
     return () => window.clearTimeout(id);
   }, [canManage, syncLedger]);
 
+  /** Chiede il codice di sicurezza: ogni operazione di scrittura deve essere confermata, il codice non viene mai memorizzato. */
+  const askSecurityCode = useCallback(() => new Promise<string>((resolve, reject) => setCodeRequest({ resolve, reject })), []);
+  const submitSecurityCode = useCallback((code: string) => { setCodeRequest((current) => { current?.resolve(code); return null; }); }, []);
+  const cancelSecurityCode = useCallback(() => { setCodeRequest((current) => { current?.reject(new Error("SECURITY_CODE_CANCELLED")); return null; }); }, []);
+
   /** Chiama una funzione del database aggiungendo il nome dell'operatore. I gestori (account condivisi) devono indicarlo. */
   const write = useCallback(async <T,>(name: string, args: Record<string, unknown>) => {
     if (canManage && operatorName.trim().length < 2) throw new Error("OPERATOR_NAME_REQUIRED");
-    const { data, error } = await supabase.rpc(name, { ...args, p_actor_name: operatorName.trim() });
+    const securityCode = await askSecurityCode();
+    const { data, error } = await withInventoryCode(securityCode, () => supabase.rpc(name, { ...args, p_actor_name: operatorName.trim() }));
     if (error) throw error;
     void refresh();
     void syncLedger();
     return data as T;
-  }, [canManage, operatorName, refresh, syncLedger]);
+  }, [askSecurityCode, canManage, operatorName, refresh, syncLedger]);
 
   return {
-    access, canManage, canView, operatorName, setOperatorName, write, refresh, syncLedger, backupState, backupError, readLedger,
+    access, canManage, canView, operatorName, setOperatorName, write, codeRequest, submitSecurityCode, cancelSecurityCode, refresh, syncLedger, backupState, backupError, readLedger,
     warehouses, locations, items, settings, history, purchases,
   };
 }

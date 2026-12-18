@@ -4,6 +4,7 @@ import { ItemsTab, type Sheet } from "../components/warehouse/ItemsTab";
 import { LocationsTab } from "../components/warehouse/LocationsTab";
 import { MovementsTab } from "../components/warehouse/MovementsTab";
 import { PurchasesTab } from "../components/warehouse/PurchasesTab";
+import { SecurityCodeModal } from "../components/warehouse/SecurityCodeModal";
 import { useInventory } from "../hooks/useInventory";
 import { inventoryErrorMessage } from "../lib/inventory";
 
@@ -54,6 +55,7 @@ export function WarehousePage() {
       {tab === "posizioni" && <LocationsTab api={api} />}
       {tab === "movimenti" && <MovementsTab api={api} />}
       {tab === "acquisti" && <PurchasesTab api={api} />}
+      {api.codeRequest && <SecurityCodeModal onSubmit={api.submitSecurityCode} onCancel={api.cancelSecurityCode} />}
     </div>
   );
 }
