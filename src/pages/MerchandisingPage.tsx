@@ -24,7 +24,7 @@ const visibilityLabels: Record<ProductVisibility, string> = {
   team_leader_and_area_leads: "Team Leader e capi area",
   everyone: "Tutti",
 };
-const categoryLabels: Record<ProductCategory, string> = { polo: "Polo (obbligatoria)", felpa: "Felpa", tshirt: "T-shirt", altro: "Accessori" };
+const categoryLabels: Record<ProductCategory, string> = { altro: "Accessori", tshirt: "T-shirt", felpa: "Felpa", polo: "Polo (obbligatoria)" };
 const parseStock = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
   const [labelRaw, stockRaw] = line.split(":");
   const label = labelRaw.trim();
