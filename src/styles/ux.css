@@ -1795,3 +1795,18 @@ button.meeting-slot--free:disabled { opacity: .45; cursor: not-allowed; }
 .bf-done { display: grid; gap: 10px; justify-items: start; }
 .bf-done svg { color: #1e8e4a; }
 @media (max-width: 560px) { .bf-bars li { grid-template-columns: 1fr auto; } .bf-bars__track { grid-column: 1 / -1; order: 3; } }
+
+/* Link pubblico merch: colore per categoria, polo riconoscibile, azione principale in evidenza */
+.merch-category { --merch-accent: #2fb5a8; }
+.merch-category[data-category="tshirt"] { --merch-accent: #9b7bf0; }
+.merch-category[data-category="felpa"] { --merch-accent: #f0932b; }
+.merch-category[data-category="polo"] { --merch-accent: #4da3ff; }
+.merch-category__title { border-left: 4px solid var(--merch-accent); padding-left: 10px; }
+.merch-category__note { margin: 4px 0 0; padding: 10px 12px; border: 1px solid var(--merch-accent); border-radius: 10px; background: color-mix(in srgb, var(--merch-accent) 12%, transparent); }
+.merch-card { position: relative; border-top: 4px solid var(--merch-accent, #2fb5a8); }
+.merch-card__badge { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #0b1220; background: var(--merch-accent, #2fb5a8); }
+.merch-checkout .button--primary { width: 100%; padding: 16px 20px; font-size: 1.1rem; font-weight: 800; box-shadow: 0 6px 22px rgba(77, 163, 255, .45); }
+.merch-checkout .merch-total strong:last-child { font-size: 1.5rem; color: var(--azure-light); }
+.merch-card__tag { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: #fff; background: #e5484d; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
+.merch-card__tag[data-technique="Ricamato"] { background: #8e5cf0; }
+.merch-card__tag[data-technique="Stampato"] { background: #e5484d; }
