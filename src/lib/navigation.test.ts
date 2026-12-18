@@ -104,6 +104,13 @@ describe("buildNavigation", () => {
   });
 });
 
+describe("voce Statistiche merch", () => {
+  it("solo il Team Leader la vede", () => {
+    expect(links({ isAdmin: true, isTeamLeader: true, isMember: false, areas: [] })).toContain("/admin/statistiche-merch");
+    expect(links({ isAdmin: true, isTeamLeader: false, isMember: false, areas: [] })).not.toContain("/admin/statistiche-merch");
+  });
+});
+
 describe("voce CFU", () => {
   it("il Team Leader la vede in Amministrazione", () => {
     expect(links({ isAdmin: true, isTeamLeader: true, isMember: false, areas: [] })).toContain("/admin/cfu");

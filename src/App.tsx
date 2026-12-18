@@ -85,6 +85,7 @@ const TeamOrdersPage = lazy(() => import('./pages/TeamOrdersPage').then(m=>({def
 const MeetingRoomsPage = lazy(() => import('./pages/MeetingRoomsPage').then(m=>({default:m.MeetingRoomsPage})));
 const CfuRequestPage = lazy(() => import('./pages/CfuRequestPage').then(m=>({default:m.CfuRequestPage})));
 const CfuLeadPage = lazy(() => import('./pages/CfuLeadPage').then(m=>({default:m.CfuLeadPage})));
+const MerchStatsPage = lazy(() => import('./pages/MerchStatsPage').then(m=>({default:m.MerchStatsPage})));
 const CfuPage = lazy(() => import('./pages/CfuPage').then(m=>({default:m.CfuPage})));
 export default function App() {
   return (
@@ -138,6 +139,7 @@ export default function App() {
                 <Route element={<ProtectedRoute adminOnly />}>
                   <Route path="/admin/candidature" element={<CommunityAdminPage />} />
                   <Route path="/admin/cfu" element={<CfuPage />} />
+                  <Route path="/admin/statistiche-merch" element={<MerchStatsPage />} />
                   <Route path="/admin" element={<DashboardPage />} />
                   <Route path="/admin/disponibilita" element={<AvailabilityPage />} />
                   <Route path="/admin/calendario" element={<CalendarPage />} />

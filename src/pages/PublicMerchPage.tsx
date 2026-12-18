@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
@@ -18,6 +18,17 @@ const CATEGORIES: { id: Category; label: string }[] = [
 type Line = { variantId: string; quantity: number };
 type ProductSelection = { key: string; variantId: string; quantity: string };
 const euro = (cents: number) => new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(cents / 100);
+
+// Conta una visita anonima al giorno: solo un id casuale del browser, nessun dato personale.
+function visitorId(): string {
+  const fresh = crypto.randomUUID();
+  try {
+    const saved = window.localStorage.getItem("merch-visitor");
+    if (saved) return saved;
+    window.localStorage.setItem("merch-visitor", fresh);
+  } catch { /* storage non disponibile: l'id vale solo per questa visita */ }
+  return fresh;
+}
 
 async function request<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("merch-paypal", { body });
@@ -40,6 +51,10 @@ async function request<T>(body: Record<string, unknown>): Promise<T> {
 }
 
 export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {}) {
+  useEffect(() => {
+    if (embedded) return;
+    void Promise.resolve(supabase.rpc("record_merch_link_visit", { p_visitor: visitorId() })).catch(() => undefined);
+  }, [embedded]);
   const catalog = useQuery({
     queryKey: ["public-merch-catalog"],
     queryFn: () => request<Product[]>({ action: "public-catalog" }),
