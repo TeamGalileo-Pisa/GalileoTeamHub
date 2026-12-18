@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
-import { plainProductName, productTechnique, sortByPlainName } from "../lib/merch-products";
+import { productTechnique, sortByPlainName } from "../lib/merch-products";
 import { sortSizes } from "../lib/merch-sizes";
 import { supabase } from "../lib/supabase";
 
@@ -116,7 +116,7 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
           {productTechnique(product.name) && <span className="merch-card__tag" data-technique={productTechnique(product.name)}>{productTechnique(product.name)}</span>}
           {section.id === "polo" && <span className="merch-card__badge">Per i membri del team</span>}
           {product.image_url && <img className="merch-card__image" src={product.image_url} alt={product.name} loading="lazy" />}
-          <div className="panel__body"><div className="merch-card__heading"><h2>{plainProductName(product.name)}</h2><strong>{euro(product.price_cents)}</strong></div>
+          <div className="panel__body"><div className="merch-card__heading"><h2>{product.name}</h2><strong>{euro(product.price_cents)}</strong></div>
             {product.description && <p>{product.description}</p>}
             <fieldset className="merch-size-picker">
               <legend>Personalizza il tuo articolo</legend>
