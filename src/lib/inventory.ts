@@ -89,6 +89,11 @@ export const todayIso = (timeZone = "Europe/Rome") => new Intl.DateTimeFormat("e
 
 const ERROR_MESSAGES: Record<string, string> = {
   FORBIDDEN: "Non hai i permessi per questa operazione.",
+  SECURITY_CODE_NOT_SET: "Il codice di sicurezza del magazzino non è ancora stato impostato: nessuna operazione è consentita.",
+  SECURITY_CODE_REQUIRED: "Serve il codice di sicurezza per confermare l'operazione.",
+  SECURITY_CODE_INVALID: "Codice di sicurezza errato: l'operazione non è stata eseguita.",
+  SECURITY_CODE_WEAK: "Il nuovo codice deve avere da 8 a 64 caratteri tra lettere, numeri e trattino.",
+  SECURITY_CODE_CANCELLED: "Operazione annullata: senza il codice di sicurezza non viene eseguita.",
   OPERATOR_NAME_REQUIRED: "Inserisci nome e cognome dell'operatore (da 2 a 160 caratteri).",
   PERSON_REQUIRED: "Indica la persona che effettua il movimento.",
   INVALID_INVENTORY_DATA: "Dati non validi: controlla area, sottoteam, stato, unità di misura e lunghezza dei testi.",

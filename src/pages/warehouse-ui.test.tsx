@@ -36,7 +36,7 @@ vi.mock("../lib/supabase", () => {
     chain.then = (resolve: (value: unknown) => unknown) => Promise.resolve(result).then(resolve);
     return chain;
   };
-  return { supabase: { from: builder, rpc: mocks.rpc, storage: { from: () => ({ upload: async () => ({ error: null }) }) } } };
+  return { withInventoryCode: (_code: string, run: () => unknown) => run(), supabase: { from: builder, rpc: mocks.rpc, storage: { from: () => ({ upload: async () => ({ error: null }) }) } } };
 });
 
 function mount() {
@@ -81,7 +81,28 @@ describe("Magazzino", () => {
     expect(within(dialog).getByRole("option", { name: "Entrata" })).toBeInTheDocument();
     fireEvent.change(within(dialog).getByLabelText(/^Persona/), { target: { value: "Anna Bianchi" } });
     fireEvent.submit(within(dialog).getByRole("button", { name: /registra movimento/i }).closest("form")!);
+    // senza conferma con il codice di sicurezza l'operazione non parte
+    const confirm = await screen.findByRole("dialog", { name: /codice di sicurezza/i, hidden: true });
+    expect(mocks.rpc).not.toHaveBeenCalledWith("inventory_record_movement", expect.anything());
+    await userEvent.type(within(confirm).getByLabelText(/codice di sicurezza/i), "CODICE-1234");
+    await userEvent.click(within(confirm).getByRole("button", { name: /conferma operazione/i }));
     await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith("inventory_record_movement", expect.objectContaining({ p_item_id: "i1", p_type: "uscita", p_person: "Anna Bianchi", p_actor_name: "Mario Rossi" })));
+  });
+
+  it("annullando la richiesta del codice l'operazione non viene eseguita", async () => {
+    mocks.access = { userId: "u3", displayName: "Capo Logistica", isAdmin: false, isMember: false, areas: [{ slug: "logistica" }] };
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+    mount();
+    await screen.findByRole("button", { name: /aggiungi articolo/i });
+    await userEvent.type(screen.getByLabelText(/nome e cognome dell'operatore/i), "Mario Rossi");
+    await userEvent.click(screen.getAllByRole("button", { name: /registra un movimento/i })[0]);
+    const dialog = await screen.findByRole("dialog", { hidden: true });
+    fireEvent.change(within(dialog).getByLabelText(/^Persona/), { target: { value: "Anna Bianchi" } });
+    fireEvent.submit(within(dialog).getByRole("button", { name: /registra movimento/i }).closest("form")!);
+    const confirm = await screen.findByRole("dialog", { name: /codice di sicurezza/i, hidden: true });
+    await userEvent.click(within(confirm).getByRole("button", { name: /^annulla$/i }));
+    expect(await screen.findByText(/senza il codice di sicurezza non viene eseguita/i)).toBeInTheDocument();
+    expect(mocks.rpc).not.toHaveBeenCalledWith("inventory_record_movement", expect.anything());
   });
 
   it("un Capo Area non può registrare Entrate né Spostamenti", async () => {
