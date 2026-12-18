@@ -9,6 +9,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   ListChecks,
+  BarChart3,
   Megaphone,
   PanelsTopLeft,
   ShoppingBag,
@@ -50,6 +51,7 @@ const orders = item("/ordini", "Ordini", ShoppingCart);
 const budget = item("/budget", "Budget", Wallet);
 const businessForms = item("/form-business", "Form Business", ListChecks);
 const meetings = item("/riunione", "Riunione", DoorOpen);
+const merchStats = item("/admin/statistiche-merch", "Statistiche merch", BarChart3);
 const cfu = item("/admin/cfu", "CFU", GraduationCap);
 
 /**
@@ -102,7 +104,7 @@ export function buildNavigation(access: NavAccess, options: { hasOpenApplication
           businessForms,
           sponsors,
           meetings,
-          ...(access.isTeamLeader ? [cfu] : []),
+          ...(access.isTeamLeader ? [merchStats, cfu] : []),
           item("/admin/aree", "Aree", PanelsTopLeft),
           item("/admin/account", "Account", UsersRound),
           item("/admin/legal", "Termini e Privacy", FileText),
