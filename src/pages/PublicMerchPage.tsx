@@ -63,6 +63,7 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [confirmation, setConfirmation] = useState<{ orderNumber: string | null } | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -88,13 +89,14 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
     try {
       if (!selected.length) throw new Error("Scegli almeno un prodotto.");
       if (!/^[^@\s]+@studenti\.unipi\.it$/i.test(email.trim())) throw new Error("Inserisci un indirizzo istituzionale @studenti.unipi.it.");
-      await request<{ submitted: boolean }>({
+      const result = await request<{ submitted: boolean; orderNumber?: string | null }>({
         action: "public-order-email", firstName, lastName, email: email.trim().toLowerCase(),
         items: selected.map((line) => ({ variantId: line.variant.id, quantity: line.quantity } satisfies Line)),
       });
-      setNotice("Richiesta inviata. Ti arriverà una conferma all’indirizzo indicato; la logistica è in copia e ti confermerà disponibilità e ritiro.");
+      setConfirmation({ orderNumber: result?.orderNumber ?? null });
       setSelections({});
       setFirstName(""); setLastName(""); setEmail("");
+      setBusy(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossibile avviare il pagamento.");
       setBusy(false);
@@ -106,8 +108,13 @@ export function PublicMerchPage({ embedded = false }: { embedded?: boolean } = {
     {!embedded && <p><Link to="/">Torna a GalileoHub</Link></p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-success" role="status">{notice}</p>}
-    {busy && <p role="status">Invio della richiesta in corso…</p>}
-    {catalog.isLoading ? <p>Caricamento catalogo…</p> : catalog.error ? <p role="alert">Catalogo non disponibile. Riprova più tardi.</p> : <form onSubmit={(event) => void checkout(event)}>
+    {busy && !confirmation && <p role="status">Invio della richiesta in corso…</p>}
+    {confirmation ? <section className="panel panel__body merch-confirmation" role="status">
+      <h2>Richiesta inviata</h2>
+      {confirmation.orderNumber && <p>Numero ordine: <strong>{confirmation.orderNumber}</strong></p>}
+      <p>Ti arriverà una conferma all’indirizzo indicato; la logistica è in copia e ti confermerà disponibilità e ritiro. Non serve inviare di nuovo il modulo.</p>
+      <button className="button button--secondary" type="button" onClick={() => setConfirmation(null)}>Fai un altro ordine</button>
+    </section> : catalog.isLoading ? <p>Caricamento catalogo…</p> : catalog.error ? <p role="alert">Catalogo non disponibile. Riprova più tardi.</p> : <form onSubmit={(event) => void checkout(event)}>
       {sections.map((section) => <section key={section.id} className="merch-category" data-category={section.id} aria-labelledby={`merch-category-${section.id}`}>
       <h2 id={`merch-category-${section.id}`} className="merch-category__title">{section.label}</h2>
       {section.id === "polo" && <p className="merch-category__note">Per i membri del team: la polo è la divisa ufficiale. Se sei già in squadra, ordinala qui.</p>}
