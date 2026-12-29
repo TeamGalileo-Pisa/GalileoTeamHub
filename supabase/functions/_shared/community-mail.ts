@@ -23,11 +23,12 @@ function applicationConfirmationHtml(firstName: string) {
     <p style="${paragraphStyle}">Che tu abbia un background ingegneristico, scientifico o gestionale, il tuo contributo sarà fondamentale per dare vita al team e iniziare a progettare da zero il nostro rover per la <em>European Rover Challenge (ERC)</em>.</p>
     <p style="${paragraphStyle}">I colloqui stanno già iniziando: i responsabili delle divisioni ti contatteranno per concordare una data per il colloquio. Questa email conferma la candidatura; riceverai una comunicazione separata con i dettagli del colloquio dopo aver prenotato uno slot.</p>
     <p style="${paragraphStyle}">Nel frattempo, per rimanere sintonizzati e avere tutte le informazioni e gli aggiornamenti sul Team e sulle nostre attività, ti invitiamo a seguire la nostra pagina ufficiale su Instagram <a href="https://www.instagram.com/team_galileo_pisa" style="${linkStyle}">@team_galileo_pisa</a> e su LinkedIn <a href="https://www.linkedin.com/company/team-galileo/" style="${linkStyle}">Team Galileo</a>.</p>
-    <p style="margin:0 0 2px 0">Cordiali saluti,</p>
-    <p style="font-size:14pt;font-weight:bold;margin:0 0 4px 0">Team Galileo</p>
-    <p style="font-weight:bold;margin:0 0 8px 0">Contatti del Team:</p>
-    <p style="margin:0 0 6px 0">✉️ <a href="mailto:info.teamgalileo@gmail.com" style="${linkStyle}">info.teamgalileo@gmail.com</a></p>
-    <p style="margin:0">🌐 <a href="https://info-teamgalileo.netlify.app" style="${linkStyle}">info-teamgalileo.netlify.app</a></p>
+    <p style="margin:0 0 10px 0">Cordiali saluti,</p>
+    <p style="font-size:14pt;font-weight:bold;margin:0 0 2px 0">Team Galileo</p>
+    <p style="margin:0 0 10px 0">Università di Pisa</p>
+    <p style="font-weight:bold;margin:0 0 6px 0">Contatti del Team:</p>
+    <p style="margin:0 0 4px 0">📧 <a href="mailto:info.teamgalileo@gmail.com" style="${linkStyle}">info.teamgalileo@gmail.com</a></p>
+    <p style="margin:0">🌐 <a href="https://linktr.ee/teamgalileopisa" style="${linkStyle}">teamgalileopisa</a></p>
   </div>`;
 }
 function textToHtml(text: string) {
@@ -92,7 +93,7 @@ export async function processCommunityMail(client: SupabaseClient) {
       } else {
         subject = "[Team Galileo] - Grazie per il tuo interesse!";
         text = "Ciao " + row.payload.firstName +
-          ",\n\nGrazie mille per aver compilato il nostro form e per aver manifestato il tuo interesse verso il Team Galileo. Siamo davvero felici di vedere così tanto entusiasmo per questo progetto fin dalla sua fase iniziale di nascita e costruzione!\n\nChe tu abbia un background ingegneristico, scientifico o gestionale, il tuo contributo sarà fondamentale per dare vita al team e iniziare a progettare da zero il nostro rover per la European Rover Challenge (ERC).\n\nI responsabili delle divisioni ti contatteranno per concordare il colloquio. Questa email conferma la candidatura: la conferma della prenotazione riporterà data, ora e aula.\n\nSeguici su Instagram https://www.instagram.com/team_galileo_pisa e LinkedIn https://www.linkedin.com/company/team-galileo/\n\nCordiali saluti,\nTeam Galileo\ninfo.teamgalileo@gmail.com\nhttps://info-teamgalileo.netlify.app";
+          ",\n\nGrazie mille per aver compilato il nostro form e per aver manifestato il tuo interesse verso il Team Galileo. Siamo davvero felici di vedere così tanto entusiasmo per questo progetto fin dalla sua fase iniziale di nascita e costruzione!\n\nChe tu abbia un background ingegneristico, scientifico o gestionale, il tuo contributo sarà fondamentale per dare vita al team e iniziare a progettare da zero il nostro rover per la European Rover Challenge (ERC).\n\nI responsabili delle divisioni ti contatteranno per concordare il colloquio. Questa email conferma la candidatura: la conferma della prenotazione riporterà data, ora e aula.\n\nSeguici su Instagram https://www.instagram.com/team_galileo_pisa e LinkedIn https://www.linkedin.com/company/team-galileo/\n\nCordiali saluti,\n\nTeam Galileo\nUniversità di Pisa\n\nContatti del Team:\n📧 info.teamgalileo@gmail.com\n🌐 teamgalileopisa: https://linktr.ee/teamgalileopisa";
       }
       if (row.kind === "application") html = applicationConfirmationHtml(row.payload.firstName);
       await sendGmailMessage({
