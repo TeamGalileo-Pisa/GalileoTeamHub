@@ -26,6 +26,29 @@ function orderEmailDetails(body: Record<string, unknown>) {
   return { email, firstName, lastName, items: items.map((item: Record<string, unknown>) => ({ variantId: item.variantId, quantity: item.quantity })) };
 }
 
+// Un secondo ordine identico (stessa email, stessi articoli e quantità) entro 10 minuti
+// non crea un nuovo ordine né una nuova mail: si restituisce quello già creato.
+const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
+async function findRecentDuplicate(service: ReturnType<typeof createServiceClient>, buyer: { email: string; items: { variantId: unknown; quantity: unknown }[] }) {
+  const since = new Date(Date.now() - DUPLICATE_WINDOW_MS).toISOString();
+  const { data: mails } = await service.from("community_outbox").select("payload")
+    .eq("kind", "merch_order").eq("recipient", buyer.email).gte("created_at", since);
+  const key = (rows: { variantId: unknown; quantity: unknown }[]) =>
+    JSON.stringify(rows.map((row) => [String(row.variantId).toLowerCase(), Number(row.quantity)]).sort());
+  const wanted = key(buyer.items);
+  for (const mail of mails ?? []) {
+    const orderId = (mail.payload as Record<string, unknown> | null)?.orderId;
+    if (typeof orderId !== "string") continue;
+    const { data: order } = await service.from("merch_orders").select("order_number,status").eq("id", orderId).maybeSingle();
+    if (!order || !["pending", "ordered", "paid"].includes(order.status)) continue;
+    const { data: items } = await service.from("merch_order_items").select("variant_id,quantity").eq("order_id", orderId);
+    if (key((items ?? []).map((item) => ({ variantId: item.variant_id, quantity: item.quantity }))) === wanted) {
+      return { orderNumber: (order.order_number as string | null) ?? null };
+    }
+  }
+  return null;
+}
+
 async function queueOrderEmail(service: ReturnType<typeof createServiceClient>, order: { order_id: string; total_cents: number }, buyer: { email: string; firstName: string; lastName: string }) {
   const { data: lines, error: lineError } = await service.from("merch_order_items")
     .select("product_name,variant_label,quantity,line_total_cents")
@@ -58,7 +81,8 @@ async function queueOrderEmail(service: ReturnType<typeof createServiceClient>, 
   // marks it paid or cancelled by hand.
   const { error: orderedError } = await service.rpc("mark_merch_order_ordered", { p_order: order.order_id });
   if (orderedError) console.error("[Merch email request] could not mark order as ordered", order.order_id);
-  return { submitted: true };
+  const { data: numbered } = await service.from("merch_orders").select("order_number").eq("id", order.order_id).maybeSingle();
+  return { submitted: true, orderNumber: (numbered?.order_number as string | null) ?? null };
 }
 
 type PayPalPayload = {
@@ -132,6 +156,8 @@ Deno.serve(async (request) => {
     }
     if (body.action === "public-order-email") {
       const buyer = orderEmailDetails(body);
+      const duplicate = await findRecentDuplicate(service, buyer);
+      if (duplicate) return jsonResponse(request, { submitted: true, duplicate: true, orderNumber: duplicate.orderNumber });
       const checkoutToken = Array.from(crypto.getRandomValues(new Uint8Array(32))).map((byte) => byte.toString(16).padStart(2, "0")).join("");
       const { data, error } = await service.rpc("create_public_merch_order", {
         p_first_name: buyer.firstName, p_last_name: buyer.lastName,
@@ -213,6 +239,8 @@ Deno.serve(async (request) => {
     const { client, user } = await requireActor(request, false);
     if (body.action === "member-order-email") {
       const buyer = orderEmailDetails(body);
+      const duplicate = await findRecentDuplicate(service, buyer);
+      if (duplicate) return jsonResponse(request, { submitted: true, duplicate: true, orderNumber: duplicate.orderNumber });
       const { data, error } = await client.rpc("create_merch_order", { p_buyer: user.id, p_items: buyer.items });
       if (error) throw new Error(error.message.includes("OUT_OF_STOCK") ? "OUT_OF_STOCK" : error.message.includes("UNAVAILABLE") ? "UNAVAILABLE" : "INVALID_ORDER");
       const order = data?.[0];
