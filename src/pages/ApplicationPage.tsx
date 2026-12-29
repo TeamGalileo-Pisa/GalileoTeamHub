@@ -156,7 +156,7 @@ export function ApplicationPage() {
                 <div className="application-area-info-trigger">
                   <p>{areaInfo?.summary ?? "Scopri le attività previste per questa area."}</p>
                   <button
-                    className="button button--secondary button--small"
+                    className="button button--small application-area-info-button"
                     type="button"
                     onClick={() => setShowAreaInfo(true)}
                     aria-haspopup="dialog"
