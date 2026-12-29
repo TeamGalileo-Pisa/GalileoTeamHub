@@ -1810,3 +1810,8 @@ button.meeting-slot--free:disabled { opacity: .45; cursor: not-allowed; }
 .merch-card__tag { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: #fff; background: #e5484d; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); }
 .merch-card__tag[data-technique="Ricamato"] { background: #8e5cf0; }
 .merch-card__tag[data-technique="Stampato"] { background: #e5484d; }
+
+/* Candidature: il pulsante "Cosa si fa in quest'area?" è rosso per farsi notare */
+.application-area-info-button { background: #d92d3a; border: 1px solid #d92d3a; color: #fff; font-weight: 700; }
+.application-area-info-button:hover:not(:disabled) { background: #b81f2c; border-color: #b81f2c; }
+.application-area-info-button:focus-visible { outline: 3px solid #ffb4ba; outline-offset: 2px; }
