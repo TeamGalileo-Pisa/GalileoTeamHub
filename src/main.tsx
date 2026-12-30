@@ -6,11 +6,18 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { registerPwa } from "./pwa/registerPwa";
 import { AuthProvider } from "./providers/AuthProvider";
+import "@fontsource/chakra-petch/400.css";
+import "@fontsource/chakra-petch/700.css";
+import "@fontsource/sora/400.css";
+import "@fontsource/sora/600.css";
+import "@fontsource/space-mono/400.css";
+import "@fontsource/space-mono/700.css";
 import "./styles/global.css";
 import "./styles/responsive.css";
 import "./styles/hub-enhancements.css";
 import "./styles/pwa.css";
 import "./styles/ux.css";
+import "./styles/galileo-theme.css";
 
 const queryClient = new QueryClient({
   defaultOptions: {
