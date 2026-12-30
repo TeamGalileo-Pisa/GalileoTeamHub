@@ -88,7 +88,12 @@ export function ApplicationPage() {
           </p>
         )
         : !areas.data?.length
-        ? <p>Le candidature sono attualmente chiuse.</p>
+        ? (
+          <div className="application-closed-banner" role="status">
+            <strong>Le candidature sono attualmente chiuse.</strong>
+            <span>Torna a trovarci presto: riapriremo le candidature a breve.</span>
+          </div>
+        )
         : mutation.isSuccess
         ? (
           <div className="form-success" role="status">

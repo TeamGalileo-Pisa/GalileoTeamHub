@@ -1815,3 +1815,7 @@ button.meeting-slot--free:disabled { opacity: .45; cursor: not-allowed; }
 .application-area-info-button { background: #d92d3a; border: 1px solid #d92d3a; color: #fff; font-weight: 700; }
 .application-area-info-button:hover:not(:disabled) { background: #b81f2c; border-color: #b81f2c; }
 .application-area-info-button:focus-visible { outline: 3px solid #ffb4ba; outline-offset: 2px; }
+
+.application-closed-banner { display: flex; flex-direction: column; gap: 6px; margin: 20px 0; padding: 20px 22px; border: 2px solid #d92d3a; border-left-width: 8px; border-radius: 12px; background: #fff1f2; color: #7a1018; box-shadow: 0 6px 20px rgba(217, 45, 58, 0.18); }
+.application-closed-banner strong { font-size: clamp(1.3rem, 4.5vw, 1.8rem); line-height: 1.2; color: #b81f2c; }
+.application-closed-banner span { font-size: 1rem; }
